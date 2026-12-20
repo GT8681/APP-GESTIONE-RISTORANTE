@@ -11,32 +11,23 @@ const billRoutes = require('./modules/bills/billsRoutes');
 const app = express();
 
 // Middleware
-const corsOptions = {
-  origin(origin, callback) {
-    if (!origin) return callback(null, true);
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      const isAllowed =
+        origin === 'http://localhost:5173' ||
+        /^https:\/\/app-gestione-ristorante.*\.vercel\.app$/.test(origin);
 
-    const envOrigins = (process.env.CORS_ORIGIN || '')
-      .split(',')
-      .map((o) => o.trim())
-      .filter(Boolean);
-
-    const isAllowed =
-      origin === 'http://localhost:5173' ||
-      envOrigins.includes(origin) ||
-      /^https:\/\/app-gestione-ristorante.*\.vercel\.app$/.test(origin);
-
-    if (isAllowed) return callback(null, true);
-    console.log('CORS bloccato per origin:', origin);
-    return callback(null, false);
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  optionsSuccessStatus: 204,
-};
-
-app.use(cors(corsOptions));
-app.options('*', cors(corsOptions)); 
+      if (isAllowed) return callback(null, true);
+      return callback(null, false);
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    optionsSuccessStatus: 204,
+  })
+);
 app.use(express.json());
 
 const mongoUri = process.env.MONGO_Resturant;
