@@ -11,7 +11,22 @@ const billRoutes = require('./modules/bills/billsRoutes');
 const app = express();
 
 // Middleware
-app.use(cors());
+const allowedOrigins = [
+  process.env.CORS_ORIGIN,
+  'http://localhost:5173',
+].filter(Boolean);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Origine non consentita da CORS'));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 const mongoUri = process.env.MONGO_Resturant;
